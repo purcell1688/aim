@@ -1,0 +1,244 @@
+% File:  aim.sty
+% Author:  Dana S. Nau, nau@mimsy.umd.edu, July 22, 1988.
+% Last modification date:  May 5, 1989
+%
+% This file defines some LaTeX commands to use in writing letters and
+% memos.  Letters and memos written using these commands will be
+% printed with a Computer Science Department letterhead incorporating
+% a  Frb logo.  Information on how to use these
+% commands appears in the file ``frbletter.tex''.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Commands to be invoked by the user.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Specify a department name to appear in the letterhead.
+\newcommand{\mydept}[1]{\renewcommand{\csDept}{#1}}
+
+% Specify an optional phone number for use in the letterhead.
+\newcommand{\myphone}[1]{\renewcommand{\csPhone}{#1}}
+
+% Specify an optional INTERNET address for use in the letterhead.
+\newcommand{\myinternet}[1]{\renewcommand{\csInternet}{#1}}
+
+% Specify an optional UUCP address for use in the letterhead.
+\newcommand{\myuucp}[1]{\renewcommand{\csUUCP}{#1}}
+
+% Specify an optional FAX address for use in the letterhead.
+\newcommand{\myfax}[1]{\renewcommand{\csFax}{#1}}
+
+% Specify the recipient's name and address, for the opening
+% and the mailing label (if used).
+\newcommand{\sendto}[1]{
+    \renewcommand{\csSendTo}{#1}
+    \renewcommand{\csMailingLabel}{#1}}
+
+% Specify your name, for use in the letterhead
+% and in the "From" line or closing.
+\newcommand{\myname}[1]{\renewcommand{\csName}{#1}}
+
+% Specify your rank, for the closing of the letter
+\newcommand{\myrank}[1]{\renewcommand{\csRank}{#1}}
+
+% Specify your title, for the closing and the "From" line.
+\newcommand{\mytitle}[1]{\renewcommand{\csTitle}{#1}}
+
+% Specify a closing phrase.
+\newcommand{\closing}[1]{\renewcommand{\csClosing}{#1}}
+
+% Specify a cc notice.
+\newcommand{\cc}[1]{\renewcommand{\csCC}{#1}}
+
+% Specify the secretary's initials.
+\newcommand{\initials}[1]{\renewcommand{\csInitials}{#1}}
+
+% Specify a postscript.
+\newcommand{\ps}[1]{\renewcommand{\csPS}{#1}}
+
+% Specify an enclosure notice.
+\newcommand{\enclosure}{
+    % Don't include the initial 'e', because we don't yet know
+    % whether we want 'e' or an 'E'.    
+    \renewcommand{\csEnclwidth}{nclosure}
+    % non-null, so that the notice will get printed.
+    \renewcommand{\csEncl}{~~}}
+\newcommand{\enclosures}{
+    % Don't include the initial 'e', because we don't yet know
+    % whether we want 'e' or an 'E'.    
+    \renewcommand{\csEnclwidth}{nclosures}
+    % non-null, so that the notice will get printed.
+    \renewcommand{\csEncl}{~~}}
+\newcommand{\encl}[1]{
+    % Don't include the initial 'e', because we don't yet know
+    % whether we want 'e' or an 'E'.    
+    \renewcommand{\csEnclwidth}{ncl:}
+    \renewcommand{\csEncl}{#1}}
+
+% Specify whether or not to spread out the letter on the page.  By default
+% this is not done, because it causes problems with multi-page letters.
+\newcommand{\spreadout}{\renewcommand{\csSpreadOut}{yes}}
+\newcommand{\nospreadout}{\renewcommand{\csSpreadOut}{}}
+
+% Print the letter as a business letter.
+\newenvironment{letter}[1]{%
+\letterhead
+\ifx\csNull\csSpreadOut \else \vfill \fi
+\begin{flushright}\today\end{flushright}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \csLeftJustify{\csSendTo}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \renewcommand{\csOpening}{#1}
+    \csLeftJustify{\csOpening}
+}{
+    \begin{center}
+%    \mbox{}\medskip
+    \begin{tabular}{l}
+    \csClosing\mbox{}\vspace{.4in}
+    \ifx\csNull\csName \else \\ \csName \fi
+    \ifx\csNull\csRank \else \\ \csRank \fi
+    \ifx\csNull\csTitle \else \\ \csTitle \fi
+    \end{tabular}
+    \end{center}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \csTwoColumn{encl:}{cc:}{\csCC}
+    \csTwoColumn{encl:}{e\csEnclwidth}{\csEncl}
+    \csLeftJustify{\csInitials}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \csPS
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+}
+
+% Print the letter as a memo.
+\newenvironment{memo}[1]{
+    \letterhead
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \begin{flushright}\today\end{flushright}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \renewcommand{\csSubject}{#1}
+    \csTwoColumn{\bf Subject:}{\bf To:}{\csSendTo}
+    \csTwoColumn{\bf Subject:}{\bf From:}{\csName
+        \ifx\csNull\csTitle \else \\ \csTitle \fi
+    }
+    \csTwoColumn{\bf Subject:}{\bf Subject:}{\csSubject}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \medskip
+}{
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \csTwoColumn{\bf Encl:}{\bf Cc:}{\csCC}
+    \csTwoColumn{\bf Encl:}{\bf E\csEnclwidth}{\csEncl}
+    \csLeftJustify{\csInitials}
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+    \csPS
+    \ifx\csNull\csSpreadOut \else \vfill \fi
+}
+
+% Print a mailing label.
+\newcommand{\mailinglabel}{
+    \newpage\thispagestyle{empty}
+    \vspace*{-1.8in}\hspace*{-1.1in}
+    \begin{flushleft}
+    \csMailingLabel
+    \end{flushleft}
+}
+
+% Generate the FRB logo.
+\newcommand{\frblogo}{
+\begin{center}
+\vspace*{-1.25in}%
+% By referring explicitly to the point sizes, we get the same letterhead
+% regardless of what point size is used for the letter itself.  25pt
+% appears to be the largest size currently available in latex.
+\settowidth{\csArgWidth}{
+%\csTenPt
+\ \ \ \ \ \ \ \ \ \ \ Division of Monetary Affairs Monetary Affairs\ \ \ \ \ \ \ \ \ \ \ }%
+\parbox{\csArgWidth}{\csTwentyFivePt\begin{center}
+Board of Governors\\ 
+Federal Reserve System 
+\end{center}}\\
+\vspace{2pt}
+%\csTenPt  Division of Information Resources Management\\
+Division of Monetary Affairs\\
+~\\
+\end{center}
+}
+
+% Generate a letterhead, using the various items of information
+% provided by the user.
+\newcommand{\letterhead}{
+\clearpage\setcounter{page}{1}\thispagestyle{empty}%
+\noindent
+\frblogo
+\parbox[t]{2.75in}{\raggedright\csTenPt\sc
+        \ifx\csNull\csDept \else \csDept \\ \fi
+        Gary S. Anderson\\ Board of Governors\\  Federal Reserve System\\
+Stop 76\\
+21st and C Street, NW\\
+        Washington, DC 20551
+    }
+    \hfill
+    \parbox[t]{2.75in}{\raggedleft\csTenPt
+        \ifx\csNull\csInternet \else {\sc Internet:} \csInternet\\ \fi
+        \ifx\csNull\csUUCP \else {\sc UUCP:} \csUUCP\\ \fi
+        \ifx\csNull\csPhone \else {\sc Sender's Telephone:} \csPhone\\ \fi
+        \ifx\csNull\csFax \else {\sc Fax:} \csFax\\ \fi
+    }
+}
+
+%%%%%%%%%%%%%%%%%%%%
+% INTERNAL COMMANDS.
+%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\oddsidemargin}{.375in}
+\setlength{\textheight}{8.5in}
+\setlength{\textwidth}{5.75in}
+\setlength{\topmargin}{.25in}
+
+\newlength{\csArgWidth}
+\newcommand{\csCC}{}
+\newcommand{\csClosing}{Sincerely,}
+%\newcommand{\csDept}{Division of Information \\ \ \  Resources Management}
+\newcommand{\csDept}{}
+\newcommand{\csEncl}{}
+\newcommand{\csEnclwidth}{}
+\newcommand{\csFax}{(202) 452-5296}
+\newcommand{\csInitials}{}
+\newcommand{\csInternet}{}
+\newcommand{\csMailingLabel}{}
+\newcommand{\csName}{}
+\newcommand{\csRank}{}
+\newcommand{\csTitle}{}
+\newcommand{\csNull}{}
+\newcommand{\csOpening}{}
+\newcommand{\csPhone}{(202) 452-2687 }
+\newcommand{\csPS}{}
+\newcommand{\csSendTo}{}
+\newcommand{\csSpreadOut}{}
+\newcommand{\csSubject}{}
+\newcommand{\csUUCP}{}
+
+\def\csFivePt{\@setsize\csFivePt{6pt}\vpt\@vpt}
+\def\csTenPt{\@setsize\csTenPt{12pt}\xpt\@xpt}
+\def\csTwentyFivePt{\@setsize\csTwentyFivePt{30pt}\xxvpt\@xxvpt}
+
+% Print arg 1, flushleft, if it is non-null.
+\newcommand{\csLeftJustify}[1]{
+    \ifx\csNull#1 \else
+        \begin{flushleft}
+        #1
+        \end{flushleft}
+    \fi
+}
+
+% Print arg 2 and arg 3 in separate columns, if arg 3 is non-null.
+% Make the first column the width of arg 1.
+\newcommand{\csTwoColumn}[3]{
+    \ifx\csNull#3 \else
+        \settowidth{\csArgWidth}{#1}
+        \setlength{\csArgWidth}{-\csArgWidth}
+        \addtolength{\csArgWidth}{\textwidth}
+        \begin{tabbing}
+        #1 \= \kill
+        #2 \> \parbox[t]{\csArgWidth}{\raggedright #3}
+        \end{tabbing}
+    \fi
+}
